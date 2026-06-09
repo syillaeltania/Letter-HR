@@ -1,0 +1,1 @@
+function n(t){return t?new Intl.DateTimeFormat("en",{year:"numeric",month:"short",day:"2-digit"}).format(new Date(t)):"-"}function r(t){return t.split("_").map(e=>e.charAt(0)+e.slice(1).toLowerCase()).join(" ")}export{n as f,r as h};
