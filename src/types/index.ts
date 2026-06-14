@@ -63,6 +63,7 @@ export type Letter = {
   approverId?: string | null;
   status: LetterStatus;
   content: Record<string, unknown>;
+  htmlContent?: string | null;
   generatedDocx?: string | null;
   generatedPdf?: string | null;
   category?: LetterCategory;

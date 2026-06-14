@@ -13,6 +13,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { approvalService } from '@/services/approval.service';
 import { getApiError } from '@/services/api';
 import { globalNumberingPlaceholders } from '@/utils/globalNumbering';
+import { normalizeTemplateTableBorders } from '@/utils/templateHtml';
 
 const router = useRouter();
 const categories = useCategoryStore();
@@ -33,6 +34,7 @@ const previewLoading = ref(false);
 const previewError = ref('');
 const numberError = ref('');
 const nextSequenceSuggestion = ref('');
+const showPreview = ref(false);
 let previewRequestId = 0;
 let numberRequestId = 0;
 
@@ -144,6 +146,7 @@ async function submit() {
       letterTypeId: selectedLetterTypeId.value || undefined,
       templateId: selectedTemplateId.value,
       content: content.value,
+      htmlContent: normalizeTemplateTableBorders(richText.value),
       approverId: form.approverId || undefined,
     });
     if (submitForReview.value && form.approverId) {
@@ -155,6 +158,11 @@ async function submit() {
   } finally {
     saving.value = false;
   }
+}
+
+async function handlePreview() {
+  showPreview.value = true;
+  await refreshStyledPreview();
 }
 
 async function refreshStyledPreview() {
@@ -172,6 +180,7 @@ async function refreshStyledPreview() {
       letterTypeId: selectedLetterTypeId.value || undefined,
       templateId: selectedTemplateId.value,
       content: content.value,
+      htmlContent: normalizeTemplateTableBorders(richText.value),
     });
     if (requestId !== previewRequestId) return;
     clearPreviewPdf();
@@ -288,7 +297,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <form class="grid gap-5 xl:grid-cols-[1fr_440px]" @submit.prevent="submit">
+  <form class="mx-auto grid max-w-5xl gap-5" @submit.prevent="submit">
     <section class="space-y-5">
       <div class="surface rounded-lg p-5">
         <h2 class="text-base font-semibold text-ink-900">Letter Setup</h2>
@@ -350,8 +359,8 @@ onUnmounted(() => {
       </div>
       <p v-if="error" class="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700">{{ error }}</p>
       <div class="flex flex-wrap gap-3">
-        <button class="btn-secondary" :disabled="previewLoading" type="button" @click="refreshStyledPreview">
-          {{ previewLoading ? 'Rendering preview...' : 'Refresh preview' }}
+        <button class="btn-secondary" :disabled="previewLoading" type="button" @click="handlePreview">
+          Preview
         </button>
         <button class="btn-primary" :disabled="saving" type="submit">
           {{ submitForReview ? 'Save and submit' : 'Save draft' }}
@@ -359,6 +368,7 @@ onUnmounted(() => {
       </div>
     </section>
     <LetterPreview
+      v-model:show="showPreview"
       :content="textPreview"
       :pdf-url="previewPdfUrl"
       :loading="previewLoading"
