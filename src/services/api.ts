@@ -7,29 +7,28 @@ type ApiErrorPayload = { message?: string | string[]; statusCode?: number };
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api',
   timeout: 20000,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
-});
-
-api.interceptors.request.use((config) => {
-  const token = tokenService.getAccessToken();
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
 });
 
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const originalRequest = error.config as RetryConfig | undefined;
-    const refreshToken = tokenService.getRefreshToken();
 
-    if (error.response?.status === 401 && originalRequest && !originalRequest._retry && refreshToken) {
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
+      // Avoid infinite loop if refresh itself fails with 401
+      if (originalRequest.url === '/auth/refresh' || originalRequest.url?.includes('login')) {
+        tokenService.clear();
+        window.location.assign('/login');
+        return Promise.reject(error);
+      }
+
       originalRequest._retry = true;
       try {
-        const response = await axios.post(`${api.defaults.baseURL}/auth/refresh`, { refreshToken });
-        tokenService.setTokens(response.data.accessToken, response.data.refreshToken, true);
-        originalRequest.headers.Authorization = `Bearer ${response.data.accessToken}`;
+        await axios.post(`${api.defaults.baseURL}/auth/refresh`, {}, { withCredentials: true });
         return api(originalRequest);
       } catch {
         tokenService.clear();

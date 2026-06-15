@@ -44,7 +44,15 @@ export const letterService = {
   generatePdf: (id: string) => api.post<Letter>(`/letters/${id}/generate/pdf`).then((response) => response.data),
   generateDocx: (id: string) => api.post<Letter>(`/letters/${id}/generate/docx`).then((response) => response.data),
   generateAndDownloadPdf: async (id: string) => {
-    await api.post<Letter>(`/letters/${id}/generate/pdf`);
+    let letter = await api.post<Letter>(`/letters/${id}/generate/pdf`).then((res) => res.data);
+    
+    while (letter.pdfStatus === 'PROCESSING' || letter.pdfStatus === 'PENDING') {
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      letter = await api.get<Letter>(`/letters/${id}`).then((res) => res.data);
+    }
+    
+    if (letter.pdfStatus === 'FAILED') throw new Error('PDF Generation failed. Please try again later.');
+    
     return archiveService.download(id, 'pdf');
   },
   generateAndDownloadDocx: async (id: string) => {

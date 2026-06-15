@@ -3,6 +3,7 @@ export type UserStatus = 'ACTIVE' | 'INACTIVE';
 export type TemplateStatus = 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
 export type LetterStatus = 'DRAFT' | 'REVIEW' | 'REVISION' | 'APPROVED' | 'PUBLISHED' | 'CANCELLED';
 export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'REVISION_REQUESTED';
+export type PdfStatus = 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
 
 export type User = {
   id: string;
@@ -62,6 +63,7 @@ export type Letter = {
   creatorId: string;
   approverId?: string | null;
   status: LetterStatus;
+  pdfStatus: PdfStatus;
   content: Record<string, unknown>;
   htmlContent?: string | null;
   generatedDocx?: string | null;
