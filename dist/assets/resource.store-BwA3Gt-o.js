@@ -1,0 +1,1 @@
+import{r as a}from"./index-IzEetGYD.js";function c(){const n=a([]),e=a(!1),r=a(null);async function o(l){e.value=!0,r.value=null;try{await l()}catch(t){throw r.value=t instanceof Error?t.message:"Unable to complete request",t}finally{e.value=!1}}return{items:n,loading:e,error:r,run:o}}export{c};

@@ -1,0 +1,1 @@
+import{b as a}from"./index-IzEetGYD.js";const o={search:e=>a.get("/archive/letters",{params:e}).then(t=>t.data),history:e=>a.get(`/archive/letters/${e}/history`).then(t=>t.data),download:(e,t)=>a.get(`/archive/letters/${e}/download/${t}`,{responseType:"blob"})};export{o as a};

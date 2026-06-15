@@ -12,6 +12,7 @@ import { letterService } from '@/services/letter.service';
 import { getApiError } from '@/services/api';
 import type { LetterTemplate, TemplateStatus } from '@/types';
 import { globalNumberingLabels, globalNumberingPlaceholders } from '@/utils/globalNumbering';
+import { normalizeTemplateTableBorders } from '@/utils/templateHtml';
 
 const templates = useTemplateStore();
 const categories = useCategoryStore();
@@ -59,7 +60,9 @@ const selectedLetterType = computed(() => selectedTypes.value.find((letterType) 
 const editorPlaceholders = computed(() => [...new Set([...globalNumberingPlaceholders, ...form.placeholders])]);
 
 const preview = computed(() =>
-  form.templateContent.replace(/\{\{(\w+)}}/g, (_match, key: string) => String(sample[key as keyof typeof sample] ?? '')),
+  normalizeTemplateTableBorders(form.templateContent).replace(/\{\{(\w+)}}/g, (_match, key: string) =>
+    String(sample[key as keyof typeof sample] ?? ''),
+  ),
 );
 
 function edit(template: LetterTemplate) {
@@ -80,6 +83,7 @@ async function save() {
   await templates.saveTemplate({
     id: editing.value?.id,
     ...form,
+    templateContent: normalizeTemplateTableBorders(form.templateContent),
     placeholders: [...new Set([...globalNumberingPlaceholders, ...form.placeholders])],
     letterTypeId: form.letterTypeId || undefined,
   });
@@ -133,6 +137,7 @@ async function refreshTemplatePreview() {
       letterTypeId: form.letterTypeId || undefined,
       templateId: editing.value.id,
       content: previewContent(),
+      htmlContent: normalizeTemplateTableBorders(form.templateContent),
     });
     if (requestId !== previewRequestId) return;
     clearPreviewPdf();

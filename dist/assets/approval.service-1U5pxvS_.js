@@ -1,0 +1,1 @@
+import{b as a}from"./index-IzEetGYD.js";const s={submit:(p,o)=>a.post(`/approvals/submit/${p}`,{approverId:o}),approve:(p,o)=>a.post(`/approvals/${p}/approve`,{notes:o}),reject:(p,o)=>a.post(`/approvals/${p}/reject`,{notes:o}),revision:(p,o)=>a.post(`/approvals/${p}/revision`,{notes:o})};export{s as a};

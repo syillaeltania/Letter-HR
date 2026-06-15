@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { globalNumberingPlaceholders } from '@/utils/globalNumbering';
+import { JoditEditor } from 'jodit-vue';
+import 'jodit/es2021/jodit.min.css';
 
 const props = defineProps<{ modelValue: string; placeholders?: string[] }>();
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
@@ -12,26 +14,46 @@ const placeholders = computed(() => [
 function appendPlaceholder(name: string) {
   emit('update:modelValue', `${props.modelValue}${props.modelValue ? ' ' : ''}{{${name}}}`);
 }
+
+const editorConfig = {
+  height: 400,
+  toolbarSticky: false,
+  askBeforePasteHTML: false,
+  askBeforePasteFromWord: false,
+};
 </script>
 
 <template>
   <div class="rounded-lg border border-ink-100 bg-white">
     <div class="flex flex-wrap gap-2 border-b border-ink-100 px-3 py-2">
-      <button class="btn-secondary h-8 px-3" type="button">B</button>
-      <button class="btn-secondary h-8 px-3" type="button">I</button>
       <button
         v-for="placeholder in placeholders"
         :key="placeholder"
-        class="btn-secondary h-8 px-3"
+        class="btn-secondary h-8 px-3 text-xs"
         type="button"
         @click="appendPlaceholder(placeholder)"
         v-text="`{{${placeholder}}}`"
       />
     </div>
-    <textarea
-      class="min-h-64 w-full resize-y rounded-b-lg border-0 p-4 text-sm leading-6 outline-none focus:ring-2 focus:ring-brand-100"
-      :value="modelValue"
-      @input="$emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"
-    />
+    <div class="prose max-w-none">
+      <JoditEditor
+        :modelValue="modelValue"
+        :config="editorConfig"
+        @update:modelValue="emit('update:modelValue', $event)"
+      />
+    </div>
   </div>
 </template>
+
+<style scoped>
+:deep(.jodit-wysiwyg table) {
+  border-collapse: collapse;
+}
+
+:deep(.jodit-wysiwyg table[border]),
+:deep(.jodit-wysiwyg table[style*='border']),
+:deep(.jodit-wysiwyg td[style*='border']),
+:deep(.jodit-wysiwyg th[style*='border']) {
+  border-width: 1px !important;
+}
+</style>
